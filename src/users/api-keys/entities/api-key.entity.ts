@@ -1,0 +1,19 @@
+import { User } from 'src/users/entities/user.entity';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+
+@Entity()
+export class ApiKey {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  key: string;
+
+  @Column()
+  uuid: string;
+
+  @ManyToOne(() => User, (user) => user.apiKeys)
+  user: User;
+
+  // TODO: scopes entity so that keys can have different sets of permissions
+}

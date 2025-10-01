@@ -2,7 +2,14 @@ import {
   Permission,
   PermissionType,
 } from 'src/iam/authorization/permission.type';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinTable,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { ApiKey } from '../api-keys/entities/api-key.entity';
 import { Role } from '../enums/role.enum';
 
 @Entity()
@@ -18,6 +25,10 @@ export class User {
 
   @Column({ enum: Role, default: Role.Regular })
   role: Role;
+
+  @JoinTable()
+  @OneToMany(() => ApiKey, (apiKey) => apiKey.user)
+  apiKeys: ApiKey[];
 
   // doesn't make sense to have both role and permissions columns - just for examplification
   // also, ideally there'd be a many to many relationship between User and a separate Permission entity
