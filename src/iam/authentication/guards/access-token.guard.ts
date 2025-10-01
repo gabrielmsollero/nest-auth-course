@@ -33,7 +33,6 @@ export class AccessTokenGuard implements CanActivate {
       );
 
       request[REQUEST_USER_KEY] = payload;
-      console.log(payload);
     } catch {
       // could log or convert to a friendly error msg here
       throw new UnauthorizedException();
