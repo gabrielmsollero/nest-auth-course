@@ -7,7 +7,9 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { Permissions } from 'src/iam/authorization/decorators/permissions.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles.decorator';
+import { Permission } from 'src/iam/authorization/permission.type';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import type { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { Role } from 'src/users/enums/role.enum';
@@ -19,8 +21,9 @@ import { UpdateCoffeeDto } from './dto/update-coffee.dto';
 export class CoffeesController {
   constructor(private readonly coffeesService: CoffeesService) {}
 
+  // @Roles(Role.Admin)
+  @Permissions(Permission.CreateCoffee)
   @Post()
-  @Roles(Role.Admin)
   create(@Body() createCoffeeDto: CreateCoffeeDto) {
     return this.coffeesService.create(createCoffeeDto);
   }
@@ -36,14 +39,15 @@ export class CoffeesController {
     return this.coffeesService.findOne(+id);
   }
 
+  // @Roles(Role.Admin)
+  @Permissions(Permission.UpdateCoffee)
   @Patch(':id')
-  @Roles(Role.Admin)
   update(@Param('id') id: string, @Body() updateCoffeeDto: UpdateCoffeeDto) {
     return this.coffeesService.update(+id, updateCoffeeDto);
   }
 
-  @Delete(':id')
   @Roles(Role.Admin)
+  @Delete(':id')
   remove(@Param('id') id: string) {
     return this.coffeesService.remove(+id);
   }
