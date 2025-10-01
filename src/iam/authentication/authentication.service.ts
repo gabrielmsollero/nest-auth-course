@@ -17,7 +17,10 @@ import { RefreshTokenData } from '../interfaces/refresh-token-data.interface';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { SignInDto } from './dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto';
-import { RefreshTokenIdsStorage } from './refresh-token-ids.storage';
+import {
+  InvalidatedRefreshTokenError,
+  RefreshTokenIdsStorage,
+} from './refresh-token-ids.storage';
 
 @Injectable()
 export class AuthenticationService {
@@ -110,7 +113,11 @@ export class AuthenticationService {
       }
       this.refreshTokenIdsStorage.invalidate(sub);
       return this.generateTokens(user);
-    } catch {
+    } catch (err) {
+      if (err instanceof InvalidatedRefreshTokenError) {
+        // TODO: log? notify user that his refresh token might have been stolen?
+        throw new UnauthorizedException('Access denied');
+      }
       throw new UnauthorizedException();
     }
   }
