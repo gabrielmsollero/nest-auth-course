@@ -10,7 +10,7 @@ import { AccessTokenGuard } from './authentication/guards/access-token.guard';
 import { AuthenticationGuard } from './authentication/guards/authentication.guard';
 import { RefreshTokenIdsStorage } from './authentication/refresh-token-ids.storage';
 import { PoliciesGuard } from './authorization/guards/policies.guard';
-import { FrameworkContributorPolicyHandler } from './authorization/policies/framework-contributor.policy';
+import { EmailSuffixPolicyHandler } from './authorization/policies/email-suffix.policy';
 import { PolicyHandlerStorage } from './authorization/policies/interfaces/policy-handlers.storage';
 import jwtConfig from './config/jwt.config';
 import redisConfig from './config/redis.config';
@@ -43,7 +43,7 @@ import { HashingService } from './hashing/hashing.service';
     RefreshTokenIdsStorage,
     AuthenticationService,
     PolicyHandlerStorage,
-    FrameworkContributorPolicyHandler,
+    EmailSuffixPolicyHandler,
   ],
   controllers: [AuthenticationController],
 })

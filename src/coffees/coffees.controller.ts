@@ -11,7 +11,7 @@ import { Permissions } from 'src/iam/authorization/decorators/permissions.decora
 import { Policies } from 'src/iam/authorization/decorators/policies.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles.decorator';
 import { Permission } from 'src/iam/authorization/permission.type';
-import { FrameworkContributorPolicy } from 'src/iam/authorization/policies/framework-contributor.policy';
+import { EmailSuffixPolicy } from 'src/iam/authorization/policies/email-suffix.policy';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import type { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { Role } from 'src/users/enums/role.enum';
@@ -25,7 +25,9 @@ export class CoffeesController {
 
   // @Roles(Role.Admin)
   // @Permissions(Permission.CreateCoffee)
-  @Policies(new FrameworkContributorPolicy() /** new MinAgePolicy(18), ... */)
+  @Policies(
+    new EmailSuffixPolicy('@nestjs.com') /** new MinAgePolicy(18), ... */,
+  )
   @Post()
   create(@Body() createCoffeeDto: CreateCoffeeDto) {
     return this.coffeesService.create(createCoffeeDto);
