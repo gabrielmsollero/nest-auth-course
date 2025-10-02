@@ -1,0 +1,49 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { promisify } from 'util';
+import { ActiveUser } from '../decorators/active-user.decorator';
+import type { ActiveUserData } from '../interfaces/active-user-data.interface';
+import { Auth } from './decorators/auth.decorator';
+import { SignInDto } from './dto/sign-in.dto';
+import { AuthType } from './enums/auth-type.enum';
+import { SessionGuard } from './guards/session.guard';
+import { SessionAuthenticationService } from './session-authentication.service';
+
+@Auth(AuthType.None)
+@Controller('session-authentication')
+export class SessionAuthenticationController {
+  constructor(
+    private readonly sessionAuthService: SessionAuthenticationService,
+  ) {}
+
+  @HttpCode(HttpStatus.OK)
+  @Post('sign-in')
+  async signIn(@Req() request: Request, @Body() signInDto: SignInDto) {
+    const user = await this.sessionAuthService.signIn(signInDto);
+    // JS wrangling - basically we're calling `request.logIn` with ´user` as argument
+    await promisify(
+      request.logIn, // method added by passport
+    ).call(request, user);
+  }
+
+  @UseGuards(SessionGuard)
+  @Get('sign-out')
+  async signOut(@Req() request: Request) {
+    await promisify(request.logOut).call(request);
+  }
+
+  @UseGuards(SessionGuard)
+  @Get()
+  async sayHello(@ActiveUser() user: ActiveUserData) {
+    return `Hello, ${user.email}`;
+  }
+}
