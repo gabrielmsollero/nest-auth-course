@@ -1,9 +1,11 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { Inject, MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ConfigModule, ConfigService, type ConfigType } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import createRedisStore from 'connect-redis';
 import session from 'express-session';
+import Redis from 'ioredis';
 import passport from 'passport';
 import { ApiKey } from 'src/users/api-keys/entities/api-key.entity';
 import { User } from 'src/users/entities/user.entity';
@@ -71,12 +73,24 @@ import { HashingService } from './hashing/hashing.service';
   ],
 })
 export class IamModule implements NestModule {
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    @Inject(redisConfig.KEY)
+    private readonly redisConfiguration: ConfigType<typeof redisConfig>,
+  ) {}
 
   configure(consumer: MiddlewareConsumer) {
+    const RedisStore = createRedisStore(session);
+
     consumer
       .apply(
         session({
+          store: new RedisStore({
+            client: new Redis(
+              this.redisConfiguration.port!,
+              this.redisConfiguration.host!,
+            ),
+          }),
           secret: this.configService.getOrThrow('SESSION_SECRET'),
           resave: false,
           saveUninitialized: false,
